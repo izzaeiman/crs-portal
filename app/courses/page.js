@@ -14,8 +14,9 @@ export default async function CoursesPage({ searchParams }) {
         <button type="submit">Search</button>
       </form>
 
-      {/* Show the search term in bold */}
-      {q && <p className="result" dangerouslySetInnerHTML={{ __html: `Results for <b>${q}</b>` }} />}
+      {/* The search term is user input: render it as text so React escapes it.
+          No dangerouslySetInnerHTML is needed just to make it bold. */}
+      {q && <p className="result">Results for <b>{q}</b></p>}
 
       <table>
         <thead>

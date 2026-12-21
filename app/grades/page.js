@@ -17,7 +17,7 @@ export default async function GradesPage() {
   return (
     <>
       <h1>My grades</h1>
-      <div className="card"><GradesWidget studentId={session.id} /></div>
+      <div className="card"><GradesWidget /></div>
     </>
   );
 }

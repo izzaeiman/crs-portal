@@ -1,13 +1,18 @@
-import { fetchGradesFromService } from '@/lib/grades';
+import { getSession } from '@/lib/session';
+import { getGradesForStudent } from '@/lib/grades';
 
-// GET /api/grades?studentId=u2   (header x-api-key required)
-export async function GET(request) {
-  const apiKey = request.headers.get('x-api-key');
-  const studentId = request.nextUrl.searchParams.get('studentId');
+// GET /api/grades - the logged-in student's own grades.
+// The API key for the grades service stays on the server (GRADES_API_KEY, no NEXT_PUBLIC_ prefix),
+// and the student id comes from the session, never from the query string.
+export async function GET() {
+  const session = await getSession();
+  if (!session) {
+    return Response.json({ error: 'Not authenticated' }, { status: 401 });
+  }
   try {
-    const data = fetchGradesFromService(apiKey, process.env.NEXT_PUBLIC_GRADES_API_KEY, studentId);
-    return Response.json({ data });
+    return Response.json({ data: getGradesForStudent(session.id) });
   } catch (err) {
-    return Response.json({ error: err.message }, { status: err.status ?? 500 });
+    console.error(err);
+    return Response.json({ error: 'Grades are unavailable right now' }, { status: err.status ?? 500 });
   }
 }
