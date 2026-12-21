@@ -1,11 +1,19 @@
-import { users, publicUser } from '@/lib/users';
+import { redirect } from 'next/navigation';
+import { getSession } from '@/lib/session';
+import { users } from '@/lib/users';
 import { listCourses } from '@/lib/courses';
 
 export const metadata = { title: 'Admin | CRS Portal' };
 
-// Protected by proxy.js (matcher: /admin/:path*)
 export default async function AdminPage() {
-  const accounts = users.map(publicUser);
+  // proxy.js redirects non-admins first, but the page does not rely on it
+  const session = await getSession();
+  if (!session) redirect('/login');
+  if (session.role !== 'admin') {
+    return <><h1>403</h1><p className="card">This page is for administrators only.</p></>;
+  }
+
+  const accounts = users.map(({ id, name, email, role }) => ({ id, name, email, role }));
   return (
     <>
       <h1>Admin dashboard</h1>

@@ -1,5 +1,6 @@
 import { listCourses, findCourse, addCourse } from '@/lib/courses';
 import { CourseInput, toDetails } from '@/lib/validation';
+import { requireRole } from '@/lib/auth';
 
 // GET /api/courses
 export async function GET(request) {
@@ -7,8 +8,11 @@ export async function GET(request) {
   return Response.json({ data: listCourses(q) });
 }
 
-// POST /api/courses - add a course (called from the admin dashboard)
+// POST /api/courses - add a course (admins only)
 export async function POST(request) {
+  const { error } = await requireRole('admin');
+  if (error) return error;
+
   let body;
   try {
     body = await request.json();
